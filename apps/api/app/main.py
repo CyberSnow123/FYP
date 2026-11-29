@@ -7,12 +7,15 @@ from app import __version__
 from app.core.errors import register_error_handlers
 from app.core.rate_limit import limiter
 from app.core.settings import get_settings
+from app.core.unhandled import UnhandledErrorMiddleware
 from app.routers import alerts, auth, health, ingest, stats
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="Nigehban Campus API", version=__version__)
+    # Added first, so it runs inside CORS: unexpected 500s keep their CORS headers.
+    app.add_middleware(UnhandledErrorMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

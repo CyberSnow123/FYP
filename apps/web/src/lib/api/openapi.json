@@ -104,6 +104,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           }
         }
       }
@@ -158,6 +168,16 @@
           },
           "422": {
             "description": "Request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -242,6 +262,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           }
         }
       }
@@ -306,6 +336,16 @@
           },
           "422": {
             "description": "Request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -378,6 +418,16 @@
           },
           "422": {
             "description": "Request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -478,6 +528,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           }
         }
       }
@@ -558,6 +618,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           }
         }
       }
@@ -623,6 +693,16 @@
           },
           "422": {
             "description": "Request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -901,6 +981,16 @@
               }
             }
           },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No alert with this ID",
             "content": {
@@ -998,6 +1088,16 @@
               }
             }
           },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No alert with this ID",
             "content": {
@@ -1083,6 +1183,16 @@
           },
           "422": {
             "description": "Request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1193,6 +1303,16 @@
               }
             }
           },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No alert with this ID",
             "content": {
@@ -1283,6 +1403,16 @@
           },
           "422": {
             "description": "Request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1399,6 +1529,16 @@
               }
             }
           },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No alert with this ID",
             "content": {
@@ -1473,6 +1613,16 @@
           },
           "422": {
             "description": "Request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1580,6 +1730,16 @@
           },
           "422": {
             "description": "Request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable (DATABASE_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2025,6 +2185,7 @@
           "DUPLICATE_EVENT",
           "RUN_NOT_RUNNING",
           "RATE_LIMITED",
+          "DATABASE_UNAVAILABLE",
           "INTERNAL_ERROR"
         ],
         "title": "ErrorCode"

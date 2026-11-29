@@ -49,7 +49,12 @@ def _test_url() -> str:
 def _ensure_database(url: str) -> None:
     """Create the test database if missing. Skips the tests when Postgres is unreachable."""
     target = make_url(url)
-    admin = create_engine(target.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    # A timeout, so a port that accepts but never answers skips the tests instead of hanging.
+    admin = create_engine(
+        target.set(database="postgres"),
+        isolation_level="AUTOCOMMIT",
+        connect_args={"connect_timeout": 3},
+    )
     try:
         with admin.connect() as conn:
             exists = conn.scalar(
