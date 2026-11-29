@@ -40,7 +40,7 @@ def test_enum_values_match_contract():
         "confirmed_theft",
     }
     assert {s.value for s in RunStatus} == {"queued", "running", "completed", "stopped", "failed"}
-    assert len(ErrorCode) == 9
+    assert len(ErrorCode) == 10
     assert ErrorCode.RATE_LIMITED.value == "RATE_LIMITED"
 
 

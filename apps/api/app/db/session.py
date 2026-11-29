@@ -12,8 +12,13 @@ CONNECT_TIMEOUT_S = 3
 
 
 def make_engine(url: str) -> Engine:
+    # hide_parameters: bound values (emails, token hashes) never appear in DB exception text,
+    # so the server log of a failed query cannot leak them.
     return create_engine(
-        url, pool_pre_ping=True, connect_args={"connect_timeout": CONNECT_TIMEOUT_S}
+        url,
+        pool_pre_ping=True,
+        hide_parameters=True,
+        connect_args={"connect_timeout": CONNECT_TIMEOUT_S},
     )
 
 

@@ -129,7 +129,7 @@ A status post, frame or event for a run that cannot take it is `409 RUN_NOT_RUNN
 ## 6. Common API shapes
 - **Page:** `{ "items": [...], "total": 42, "page": 1, "page_size": 20 }`
 - **Error:** `{ "error": { "code": "INVALID_TRANSITION", "message": "Human-readable text." } }`. No stack traces and no file paths.
-- **Error codes:** `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `INVALID_TRANSITION`, `DUPLICATE_EVENT` (reserved: a resent event is answered `200 {duplicate: true}`, not an error), `RUN_NOT_RUNNING` (HTTP 409, ingest to a run that cannot take it, §4), `RATE_LIMITED` (HTTP 429, with a `Retry-After` header in seconds; sent by `POST /api/auth/login` when one client address makes too many attempts), `INTERNAL_ERROR`.
+- **Error codes:** `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `INVALID_TRANSITION`, `DUPLICATE_EVENT` (reserved: a resent event is answered `200 {duplicate: true}`, not an error), `RUN_NOT_RUNNING` (HTTP 409, ingest to a run that cannot take it, §4), `RATE_LIMITED` (HTTP 429, with a `Retry-After` header in seconds; sent by `POST /api/auth/login` when one client address makes too many attempts), `DATABASE_UNAVAILABLE` (HTTP 503, the database cannot be reached or timed out; safe to retry, and no connection or SQL details are returned), `INTERNAL_ERROR` (HTTP 500, anything unexpected).
 - **Close request:** `{ "outcome": "false_alarm", "note": "Owner returned" }`. `outcome` is one of the four closed statuses (`resolved`, `false_alarm`, `authorised_pickup`, `confirmed_theft`). `note` is optional, at most 500 characters. Whether an outcome is allowed for the alert's type is decided by the transition table (§2), not by this model.
 
 ## 7. `config.json` (cv worker)

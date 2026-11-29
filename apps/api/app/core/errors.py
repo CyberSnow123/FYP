@@ -1,6 +1,13 @@
 """One error shape for every response (Data-Contracts §6): ``{"error": {"code", "message"}}``.
 
-No tracebacks, no file paths and no echoed request input ever reach the client.
+No tracebacks, no file paths, no SQL or connection details and no echoed request input ever
+reach the client. Server-side, each failure is logged exactly once, with its traceback:
+
+- ``ApiError``, HTTP, validation and rate-limit errors are expected answers and are not logged.
+- Database errors are logged here and answered 503 ``DATABASE_UNAVAILABLE`` (cannot connect,
+  pool timeout, dropped connection) or 500 ``INTERNAL_ERROR`` (anything else).
+- Every other exception reaches ``UnhandledErrorMiddleware`` (``core/unhandled.py``), which logs
+  it and answers 500 ``INTERNAL_ERROR``.
 """
 
 import logging
@@ -12,6 +19,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from nigehban_contracts import ErrorBody, ErrorCode, ErrorDetail
 from slowapi.errors import RateLimitExceeded
+from sqlalchemy.exc import (
+    DBAPIError,
+    InterfaceError,
+    OperationalError,
+    SQLAlchemyError,
+)
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 logger = logging.getLogger("nigehban.api")
@@ -30,6 +44,7 @@ _CODE_MESSAGES = {
     ErrorCode.NOT_FOUND: "Not found.",
     ErrorCode.VALIDATION_ERROR: "The request is not valid.",
     ErrorCode.RATE_LIMITED: "Too many requests. Please wait and try again.",
+    ErrorCode.DATABASE_UNAVAILABLE: "The database is temporarily unavailable. Please try again.",
     ErrorCode.INTERNAL_ERROR: "Something went wrong on the server.",
 }
 
@@ -40,6 +55,7 @@ ERROR_RESPONSES: dict[int | str, dict] = {
     403: {"model": ErrorBody, "description": "Not allowed for this role"},
     429: {"model": ErrorBody, "description": "Too many attempts from this address"},
     422: {"model": ErrorBody, "description": "Request is not valid"},
+    503: {"model": ErrorBody, "description": "Database unavailable (DATABASE_UNAVAILABLE)"},
 }
 
 # For the worker-only ingest routes (Data-Contracts §4).
@@ -48,6 +64,7 @@ INGEST_ERROR_RESPONSES: dict[int | str, dict] = {
     404: {"model": ErrorBody, "description": "Unknown run or camera"},
     409: {"model": ErrorBody, "description": "The run cannot take this (RUN_NOT_RUNNING)"},
     422: {"model": ErrorBody, "description": "Request is not valid"},
+    503: {"model": ErrorBody, "description": "Database unavailable (DATABASE_UNAVAILABLE)"},
 }
 
 
@@ -136,6 +153,20 @@ def field_messages(errors: Sequence[Any], skip: int = 0, prefix: str = "") -> st
     return "; ".join(parts) or _CODE_MESSAGES[ErrorCode.VALIDATION_ERROR]
 
 
+def internal_error_response(request: Request, exc: BaseException) -> JSONResponse:
+    """Log ``exc`` with its traceback and answer a generic 500. The only place that does both."""
+    logger.error("Unhandled error on %s %s", request.method, request.url.path, exc_info=exc)
+    code = ErrorCode.INTERNAL_ERROR
+    return error_response(500, code, _CODE_MESSAGES[code])
+
+
+def is_database_unavailable(exc: SQLAlchemyError) -> bool:
+    """True when the database could not be reached, rather than the query being wrong."""
+    if isinstance(exc, (OperationalError, InterfaceError, PoolTimeoutError)):
+        return True
+    return isinstance(exc, DBAPIError) and exc.connection_invalidated
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
@@ -159,8 +190,16 @@ def register_error_handlers(app: FastAPI) -> None:
     async def _validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
         return error_response(422, ErrorCode.VALIDATION_ERROR, field_messages(exc.errors(), 1))
 
-    @app.exception_handler(Exception)
-    async def _unexpected(request: Request, exc: Exception) -> JSONResponse:
-        logger.error("Unhandled error on %s %s", request.method, request.url.path, exc_info=exc)
-        code = ErrorCode.INTERNAL_ERROR
-        return error_response(500, code, _CODE_MESSAGES[code])
+    @app.exception_handler(SQLAlchemyError)
+    async def _database_error(request: Request, exc: SQLAlchemyError) -> JSONResponse:
+        if not is_database_unavailable(exc):
+            return internal_error_response(request, exc)
+        logger.error(
+            "Database unavailable on %s %s", request.method, request.url.path, exc_info=exc
+        )
+        code = ErrorCode.DATABASE_UNAVAILABLE
+        return error_response(503, code, _CODE_MESSAGES[code])
+
+    # Unexpected exceptions are not registered here: Starlette sends an ``Exception`` handler's
+    # response from its outermost middleware and then re-raises, so uvicorn logged every
+    # traceback a second time and the 500 had no CORS headers. See ``core/unhandled.py``.
